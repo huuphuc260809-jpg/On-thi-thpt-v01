@@ -1,0 +1,2209 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ôn Thi THPT v0.1 — Tạo Đề Trắc Nghiệm Từ Bài Học</title>
+    <meta
+      name="description"
+      content="Dán nội dung bài học, chọn số câu (1–50) và mức độ để tạo đề trắc nghiệm ôn thi THPTQG & ĐGNL kèm chấm điểm và giải thích chi tiết."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='700' fill='%23ffffff'%3ETH%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+:root {
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --surface-muted: #f0f4f3;
+  --ink: #122625;
+  --ink-secondary: #485e5c;
+  --border: #d5e0dd;
+  --border-strong: #9bb3ae;
+
+  --primary: #0f766e;
+  --primary-hover: #0d5e58;
+  --primary-soft: #e6f4f2;
+  --on-primary: #ffffff;
+
+  --correct: #047857;
+  --correct-bg: #ecfdf5;
+  --correct-border: #6ee7b7;
+
+  --wrong: #b91c1c;
+  --wrong-bg: #fef2f2;
+  --wrong-border: #fca5a5;
+
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --warn-border: #fcd34d;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(18, 38, 37, 0.05);
+  --shadow-md: 0 6px 20px rgba(18, 38, 37, 0.06);
+
+  --font-sans: 'Be Vietnam Pro', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --container-w: 820px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(15, 118, 110, 0.45);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-w);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Header */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.brand-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.2;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mode-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.mode-pill.is-ai {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: #99f6e4;
+}
+
+/* Main */
+.page-main {
+  padding: 28px 0 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-desc {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.1s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--primary);
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.86rem;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.84rem;
+}
+
+/* Setup Form */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.hint {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+textarea,
+input[type='number'],
+input[type='password'],
+input[type='text'],
+select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+textarea:hover,
+input:hover,
+select:hover {
+  border-color: var(--border-strong);
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+}
+
+#lesson-input {
+  min-height: 190px;
+  resize: vertical;
+  line-height: 1.65;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.count-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.count-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#question-count {
+  width: 84px;
+  min-height: 44px;
+  text-align: center;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+
+.preset-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.preset-btn:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.preset-btn.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+#difficulty-select {
+  min-height: 44px;
+}
+
+/* API Settings drawer */
+.api-settings {
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.api-settings summary {
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.api-settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.api-settings summary::after {
+  content: 'Mở';
+  font-size: 0.78rem;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.api-settings[open] summary::after {
+  content: 'Thu gọn';
+}
+
+.api-settings-body {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.api-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.api-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.setup-footer {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.status-banner {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.status-banner.is-error {
+  background: var(--wrong-bg);
+  border-color: var(--wrong-border);
+  color: var(--wrong);
+}
+
+.status-banner.is-demo {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+
+/* Exam Section */
+.exam-toolbar {
+  position: sticky;
+  top: 61px;
+  z-index: 15;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exam-toolbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.exam-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.exam-meta strong {
+  color: var(--ink);
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  transition: width 0.2s ease;
+}
+
+.nav-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nav-chip {
+  min-width: 34px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.nav-chip.is-answered {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.nav-chip.is-correct {
+  background: var(--correct-bg);
+  border-color: var(--correct);
+  color: var(--correct);
+}
+
+.nav-chip.is-wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong);
+  color: var(--wrong);
+}
+
+.nav-chip.is-unanswered {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+
+/* Result Summary */
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.score-display {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.score-num {
+  font-size: 2.3rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.score-den {
+  font-size: 1rem;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.result-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.stat-chip.correct {
+  background: var(--correct-bg);
+  border-color: var(--correct-border);
+  color: var(--correct);
+}
+
+.stat-chip.wrong {
+  background: var(--wrong-bg);
+  border-color: var(--wrong-border);
+  color: var(--wrong);
+}
+
+.stat-chip.unanswered {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+
+.level-breakdown {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.level-breakdown span {
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+/* Question List */
+.questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  scroll-margin-top: 170px;
+}
+
+.question-card.is-correct {
+  border-color: var(--correct-border);
+}
+
+.question-card.is-wrong {
+  border-color: var(--wrong-border);
+}
+
+.question-card.is-unanswered {
+  border-color: var(--warn-border);
+}
+
+.question-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.question-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.q-index-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.q-number {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.q-level {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: var(--surface-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.q-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.q-status.correct {
+  color: var(--correct);
+}
+
+.q-status.wrong {
+  color: var(--wrong);
+}
+
+.q-status.unanswered {
+  color: var(--warn);
+}
+
+.q-text {
+  display: block;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: pre-line;
+  color: var(--ink);
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 46px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.option-label:hover {
+  background: var(--bg);
+  border-color: var(--border-strong);
+}
+
+.option-label.is-selected {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.option-label.is-correct-answer {
+  background: var(--correct-bg);
+  border-color: var(--correct);
+  color: #064e3b;
+}
+
+.option-label.is-wrong-picked {
+  background: var(--wrong-bg);
+  border-color: var(--wrong);
+  color: #7f1d1d;
+}
+
+.option-label.is-locked {
+  cursor: default;
+}
+
+.option-radio {
+  margin: 4px 0 0;
+  accent-color: var(--primary);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.option-letter {
+  font-weight: 700;
+  min-width: 20px;
+  color: var(--ink-secondary);
+}
+
+.option-label.is-selected .option-letter {
+  color: var(--primary);
+}
+
+.option-label.is-correct-answer .option-letter {
+  color: var(--correct);
+}
+
+.option-label.is-wrong-picked .option-letter {
+  color: var(--wrong);
+}
+
+.option-text {
+  flex: 1;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.explanation-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.explanation-title {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.explanation-text {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.explanation-ref {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.83rem;
+  color: var(--ink-secondary);
+}
+
+/* Bottom submit bar */
+.submit-bar {
+  margin-top: 20px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.submit-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.site-footer {
+  text-align: center;
+  padding: 20px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+/* Confirm dialog */
+.confirm-inline {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: var(--warn);
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Responsive */
+@media (max-width: 680px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .card,
+  .question-card,
+  .result-card {
+    padding: 16px;
+  }
+
+  .controls-grid,
+  .api-settings-body {
+    grid-template-columns: 1fr;
+  }
+
+  .setup-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .submit-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .brand-title {
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .brand-sub,
+  .header-actions .mode-pill {
+    display: none;
+  }
+
+  .exam-toolbar {
+    top: 55px;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">TH</span>
+          <div>
+            <p class="brand-title">Ôn Thi THPT v0.1</p>
+            <p class="brand-sub">Luyện đề trắc nghiệm bám sát bài học</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="mode-indicator" class="mode-pill">Chế độ Demo</span>
+          <button
+            id="btn-back-setup"
+            type="button"
+            class="btn btn-secondary btn-sm"
+            hidden
+          >
+            Soạn đề mới
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container page-main">
+      <!-- BƯỚC 1: NHẬP NỘI DUNG & CẤU HÌNH ĐỀ -->
+      <section id="setup-section" class="card" aria-labelledby="setup-heading">
+        <div class="section-head">
+          <div>
+            <h1 id="setup-heading" class="section-title">Tạo đề trắc nghiệm từ bài học</h1>
+            <p class="section-desc">
+              Dán nội dung bài học, chọn số câu và mức độ. Chấm điểm thang 10 và giải thích chi tiết ngay sau khi nộp bài.
+            </p>
+          </div>
+          <button id="btn-load-sample" type="button" class="btn btn-ghost">
+            Dán bài mẫu THPT
+          </button>
+        </div>
+
+        <form id="setup-form" novalidate>
+          <div class="field">
+            <div class="field-row">
+              <label for="lesson-input" class="label">Nội dung bài học</label>
+              <span id="lesson-stats" class="hint" aria-live="polite">0 từ · 0 ký tự</span>
+            </div>
+            <textarea
+              id="lesson-input"
+              name="lessonText"
+              placeholder="Dán đoạn lý thuyết, ghi chép hoặc nội dung sách giáo khoa vào đây..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="controls-grid">
+            <div class="count-control">
+              <label for="question-count" class="label">Số câu hỏi (1–50)</label>
+              <div class="count-input-wrap">
+                <input
+                  id="question-count"
+                  name="questionCount"
+                  type="number"
+                  min="1"
+                  max="50"
+                  step="1"
+                  value="5"
+                  inputmode="numeric"
+                />
+                <div class="preset-group" role="group" aria-label="Chọn nhanh số câu">
+                  <button type="button" class="preset-btn is-active" data-count="5">5</button>
+                  <button type="button" class="preset-btn" data-count="10">10</button>
+                  <button type="button" class="preset-btn" data-count="20">20</button>
+                  <button type="button" class="preset-btn" data-count="50">50</button>
+                </div>
+              </div>
+              <span class="hint">Mặc định 5 câu để test nhanh, tối đa 50 câu như đề thi thật.</span>
+            </div>
+
+            <div class="field">
+              <label for="difficulty-select" class="label">Mức độ kiến thức</label>
+              <select id="difficulty-select" name="difficulty"></select>
+              <span id="difficulty-desc" class="hint"></span>
+            </div>
+          </div>
+
+          <details id="api-settings" class="api-settings">
+            <summary>Cài đặt AI (tuỳ chọn — bỏ trống để chạy thử chế độ Demo)</summary>
+            <div class="api-settings-body">
+              <div class="field">
+                <label for="api-key-input" class="label">Gemini API Key</label>
+                <input
+                  id="api-key-input"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="Dán API key để AI sinh câu hỏi thật"
+                />
+              </div>
+              <div class="field">
+                <label for="model-input" class="label">Model</label>
+                <input
+                  id="model-input"
+                  type="text"
+                  value="gemini-2.5-flash"
+                  placeholder="gemini-2.5-flash"
+                />
+              </div>
+              <p class="api-note">
+                Key chỉ lưu trên trình duyệt của bạn (<code>localStorage</code>) để thử nghiệm bản v0.1. Khi triển khai cho nhiều học sinh, nên chuyển lời gọi API sang backend.
+              </p>
+              <div class="api-actions">
+                <span id="api-save-status" class="hint"></span>
+                <button id="btn-clear-key" type="button" class="btn btn-secondary btn-sm">
+                  Xóa API key đã lưu
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <div id="setup-status" class="status-banner" role="alert" hidden></div>
+
+          <div class="setup-footer">
+            <span class="hint">Chưa cần tải PDF ở bản v0.1 — chỉ tập trung làm đề sạch, gọn.</span>
+            <button id="btn-generate" type="submit" class="btn btn-primary">
+              Tạo đề trắc nghiệm
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- BƯỚC 2: LÀM BÀI & CHẤM ĐIỂM -->
+      <section id="exam-section" aria-label="Khu vực làm bài" hidden>
+        <div class="exam-toolbar">
+          <div class="exam-toolbar-top">
+            <div class="exam-meta">
+              <strong id="exam-title">Đề trắc nghiệm</strong>
+              <span id="exam-source-tag" class="q-level"></span>
+              <span>Đã chọn: <strong id="progress-text">0/0</strong></span>
+            </div>
+            <div id="exam-top-actions">
+              <button id="btn-retry-top" type="button" class="btn btn-secondary btn-sm" hidden>
+                Làm lại đề này
+              </button>
+            </div>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <nav id="question-nav" class="nav-grid" aria-label="Danh sách câu hỏi"></nav>
+        </div>
+
+        <div id="result-summary" class="result-card" aria-live="polite" hidden style="margin-top: 16px;">
+          <div class="result-top">
+            <div class="score-display">
+              <span id="score-value" class="score-num">0</span>
+              <span class="score-den">/ 10 điểm</span>
+            </div>
+            <div class="result-stats">
+              <span id="stat-correct" class="stat-chip correct">0 đúng</span>
+              <span id="stat-wrong" class="stat-chip wrong">0 sai</span>
+              <span id="stat-unanswered" class="stat-chip unanswered">0 bỏ trống</span>
+            </div>
+          </div>
+          <div id="level-breakdown" class="level-breakdown"></div>
+        </div>
+
+        <div id="questions-list" class="questions-list"></div>
+
+        <div id="submit-bar" class="submit-bar">
+          <p id="submit-note" class="submit-note">Kiểm tra lại các câu đã chọn trước khi nộp bài.</p>
+          <button id="btn-submit" type="button" class="btn btn-primary">
+            Nộp bài
+          </button>
+        </div>
+
+        <div id="confirm-submit" class="confirm-inline" role="alertdialog" aria-labelledby="confirm-msg" hidden>
+          <span id="confirm-msg">Bạn vẫn còn câu chưa trả lời. Vẫn nộp bài ngay?</span>
+          <div class="confirm-actions">
+            <button id="btn-cancel-submit" type="button" class="btn btn-secondary btn-sm">Quay lại làm</button>
+            <button id="btn-force-submit" type="button" class="btn btn-primary btn-sm">Nộp luôn</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Bản v0.1 (đã vá lỗi gọi Gemini API) · Giao diện và phần prompt/xử lý câu hỏi được tách riêng tại <code>prompts.js</code> &amp; <code>quiz-service.js</code>.
+    </footer>
+
+    <script>
+(() => {
+const LEVELS = Object.freeze({
+  nhan_biet: {
+    id: 'nhan_biet',
+    label: 'Nhận biết',
+    shortLabel: 'NB',
+    description: 'Nhớ chính xác khái niệm, định nghĩa, mốc kiến thức, công thức cơ bản trong bài.',
+    promptRule:
+      '100% câu hỏi ở mức Nhận biết: kiểm tra trực tiếp định nghĩa, đặc điểm, vai trò, dữ kiện nêu rõ trong bài học; diễn đạt ngắn gọn, rõ ràng.'
+  },
+  thong_hieu: {
+    id: 'thong_hieu',
+    label: 'Thông hiểu',
+    shortLabel: 'TH',
+    description: 'Giải thích bản chất, so sánh, suy luận đơn bước từ nội dung bài học.',
+    promptRule:
+      '100% câu hỏi ở mức Thông hiểu: yêu cầu giải thích cơ chế, so sánh hai khái niệm, hoặc suy luận 1 bước từ kiến thức trong bài học.'
+  },
+  van_dung: {
+    id: 'van_dung',
+    label: 'Vận dụng',
+    shortLabel: 'VD',
+    description: 'Áp dụng kiến thức vào tình huống cụ thể, bài tập hoặc nhận định nhiều dữ kiện.',
+    promptRule:
+      '100% câu hỏi ở mức Vận dụng: đặt vào tình huống thực tế/bài tập ngắn trong phạm vi THPT, yêu cầu kết hợp dữ kiện để chọn đáp án đúng.'
+  },
+  van_dung_cao: {
+    id: 'van_dung_cao',
+    label: 'Vận dụng cao',
+    shortLabel: 'VDC',
+    description: 'Phân tích tổng hợp, xử lý ngoại lệ hoặc suy luận nhiều bước kiểu câu phân loại THPTQG.',
+    promptRule:
+      '100% câu hỏi ở mức Vận dụng cao: câu phân loại kiểu THPTQG/ĐGNL, yêu cầu phân tích nhiều bước hoặc tìm điểm sai tinh vi nhưng vẫn nằm gọn trong kiến thức THPT.'
+  },
+  hon_hop: {
+    id: 'hon_hop',
+    label: 'Hỗn hợp (THPTQG)',
+    shortLabel: 'THPT',
+    description: 'Phân bổ cân đối 40% Nhận biết, 30% Thông hiểu, 20% Vận dụng, 10% Vận dụng cao.',
+    promptRule:
+      'Phân bổ số câu theo đúng tỉ lệ đề ôn THPTQG: ~40% Nhận biết (nhan_biet), ~30% Thông hiểu (thong_hieu), ~20% Vận dụng (van_dung), ~10% Vận dụng cao (van_dung_cao).'
+  }
+});
+
+const LEVEL_ORDER = Object.freeze([
+  'hon_hop',
+  'nhan_biet',
+  'thong_hieu',
+  'van_dung',
+  'van_dung_cao'
+]);
+
+const SYSTEM_INSTRUCTION = `Bạn là giáo viên giàu kinh nghiệm ra đề ôn thi THPT Quốc gia và Đánh giá năng lực (ĐGNL) tại Việt Nam, bám sát Chương trình GDPT 2018.
+
+Quy tắc bắt buộc:
+1. Chỉ ra câu hỏi trong PHẠM VI kiến thức THPT Việt Nam và bám sát nội dung bài học người dùng cung cấp. Tuyệt đối không đưa kiến thức bậc đại học, không tự bịa số liệu hay sự kiện không có căn cứ.
+2. Mỗi câu hỏi trắc nghiệm có đúng 4 phương án A, B, C, D và CHỈ 1 đáp án đúng duy nhất, không mơ hồ, không dùng "Tất cả đều đúng/sai" trừ khi thật sự chuẩn sư phạm.
+3. Các phương án nhiễu phải hợp lý, cùng loại từ/đơn vị và có độ dài tương đương để tránh đoán mò.
+4. Trường "explanation" phải giải thích chi tiết, rõ ràng, dễ hiểu cho học sinh lớp 12, đúng phạm vi kiến thức THPT, gồm:
+   - Căn cứ kiến thức (trích ý hoặc nguyên lý cốt lõi trong bài).
+   - Vì sao đáp án đúng là chính xác.
+   - Lý do ngắn gọn các phương án còn lại dễ gây nhầm hoặc sai (khi hữu ích).
+5. Viết bằng tiếng Việt chuẩn mực, câu văn mạch lạc, không chứa Markdown hay ký hiệu thừa ngoài JSON.
+6. Chỉ trả về đúng JSON hợp lệ theo schema được yêu cầu.`;
+
+const QUIZ_RESPONSE_SCHEMA = Object.freeze({
+  type: 'OBJECT',
+  required: ['title', 'questions'],
+  properties: {
+    title: { type: 'STRING' },
+    questions: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        required: ['question', 'options', 'answerIndex', 'level', 'explanation'],
+        properties: {
+          question: { type: 'STRING' },
+          options: {
+            type: 'ARRAY',
+            items: { type: 'STRING' },
+            minItems: 4,
+            maxItems: 4
+          },
+          answerIndex: { type: 'INTEGER', minimum: 0, maximum: 3 },
+          level: {
+            type: 'STRING',
+            enum: ['nhan_biet', 'thong_hieu', 'van_dung', 'van_dung_cao']
+          },
+          explanation: { type: 'STRING' },
+          reference: { type: 'STRING' }
+        }
+      }
+    }
+  }
+});
+
+function buildQuizPrompt({ lessonText, count, level }) {
+  const levelConfig = LEVELS[level] || LEVELS.hon_hop;
+
+  return [
+    `Hãy tạo đúng ${count} câu hỏi trắc nghiệm 4 lựa chọn dựa trên nội dung bài học bên dưới.`,
+    `Mức độ yêu cầu: ${levelConfig.label} — ${levelConfig.promptRule}`,
+    'Mỗi câu hỏi phải gán đúng trường "level" thuộc một trong 4 giá trị: nhan_biet, thong_hieu, van_dung, van_dung_cao.',
+    'Trường "answerIndex" là chỉ số 0, 1, 2 hoặc 3 tương ứng với 4 phần tử trong mảng "options".',
+    'Trường "reference" ghi ngắn gọn ý/đoạn kiến thức gốc trong bài dùng để giải thích.',
+    '',
+    '=== NỘI DUNG BÀI HỌC ===',
+    lessonText.trim(),
+    '=== HẾT NỘI DUNG BÀI HỌC ==='
+  ].join('\n');
+}
+
+const SAMPLE_LESSON = `Cơ chế phiên mã và dịch mã (Sinh học 12)
+
+1. Phiên mã (tổng hợp RNA)
+Phiên mã là quá trình truyền đạt thông tin di truyền từ DNA mạch khuôn sang phân tử RNA. Quá trình này diễn ra chủ yếu trong nhân tế bào (ở sinh vật nhân thực) và tại vùng nhân (ở sinh vật nhân sơ). Enzyme chính thực hiện phiên mã là RNA polymerase. RNA polymerase bám vào vùng điều hòa của gene, tháo xoắn DNA tại chỗ và trượt dọc theo mạch khuôn có chiều 3' → 5' để tổng hợp phân tử RNA theo chiều 5' → 3'. Theo nguyên tắc bổ sung, A trên mạch khuôn liên kết với U của môi trường, T liên kết với A, G liên kết với C và C liên kết với G.
+
+2. Phân loại RNA chính
+Có ba loại RNA chủ yếu tham gia tổng hợp protein: mRNA (RNA thông tin) mang mã bộ ba quy định trình tự amino acid; tRNA (RNA vận chuyển) mang bộ ba đối mã (anticodon) và vận chuyển amino acid đến ribosome; rRNA (RNA ribosome) kết hợp với protein tạo nên cấu trúc ribosome.
+
+3. Dịch mã (tổng hợp chuỗi polypeptide)
+Dịch mã là quá trình chuyển thông tin từ trình tự các bộ ba (codon) trên mRNA thành trình tự các amino acid trong chuỗi polypeptide, diễn ra tại tế bào chất nhờ ribosome. Mỗi bộ ba mã hóa gồm 3 nucleotide liên tiếp trên mRNA. Bộ ba mở đầu thường là AUG (mã hóa methionine ở sinh vật nhân thực và formylmethionine ở sinh vật nhân sơ). Các bộ ba kết thúc là UAA, UAG và UGA không mã hóa amino acid mà làm tín hiệu dừng dịch mã.
+
+4. Ý nghĩa sinh học và điều hòa
+Ở sinh vật nhân thực, tiền mRNA còn trải qua quá trình cắt bỏ đoạn không mã hóa (intron) và nối các đoạn mã hóa (exon) để tạo mRNA trưởng thành trước khi ra tế bào chất. Nhiều ribosome có thể cùng trượt trên một phân tử mRNA gọi là polyribosome (polysome), giúp tăng nhanh hiệu suất tổng hợp protein cùng loại trong tế bào.`;
+
+const MIN_QUESTION_COUNT = 1;
+const MAX_QUESTION_COUNT = 50;
+const DEFAULT_QUESTION_COUNT = 5;
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const MIN_LESSON_LENGTH = 30;
+const VALID_ITEM_LEVELS = new Set([
+  'nhan_biet',
+  'thong_hieu',
+  'van_dung',
+  'van_dung_cao'
+]);
+
+function clampQuestionCount(rawValue) {
+  const parsed = Number.parseInt(String(rawValue ?? '').trim(), 10);
+  if (!Number.isFinite(parsed)) return DEFAULT_QUESTION_COUNT;
+  return Math.min(MAX_QUESTION_COUNT, Math.max(MIN_QUESTION_COUNT, parsed));
+}
+
+function validateLessonInput(lessonText) {
+  const cleaned = String(lessonText ?? '').trim();
+  if (cleaned.length < MIN_LESSON_LENGTH) {
+    return {
+      ok: false,
+      error: `Nội dung bài học quá ngắn. Hãy dán ít nhất ${MIN_LESSON_LENGTH} ký tự để tạo câu hỏi sát bài.`
+    };
+  }
+  return { ok: true, text: cleaned };
+}
+
+function extractJsonObject(text) {
+  const trimmed = String(text ?? '').trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+  const start = candidate.indexOf('{');
+  const end = candidate.lastIndexOf('}');
+  if (start === -1 || end === -1 || end <= start) {
+    throw new Error('Phản hồi từ AI không chứa JSON hợp lệ.');
+  }
+  return JSON.parse(candidate.slice(start, end + 1));
+}
+
+function validateQuiz(raw, expectedCount, fallbackLevel = 'thong_hieu') {
+  if (!raw || !Array.isArray(raw.questions)) {
+    throw new Error('Dữ liệu bộ câu hỏi thiếu mảng "questions".');
+  }
+
+  const fallback = VALID_ITEM_LEVELS.has(fallbackLevel) ? fallbackLevel : 'thong_hieu';
+  const normalized = [];
+
+  for (const item of raw.questions) {
+    if (!item || typeof item !== 'object') continue;
+    const question = String(item.question ?? '').trim();
+    const explanation = String(item.explanation ?? '').trim();
+    const reference = String(item.reference ?? '').trim();
+    const options = Array.isArray(item.options)
+      ? item.options.map((opt) => String(opt ?? '').trim())
+      : [];
+    const answerIndex = Number.parseInt(item.answerIndex, 10);
+
+    if (
+      !question ||
+      options.length !== 4 ||
+      options.some((opt) => !opt) ||
+      new Set(options.map((opt) => opt.toLowerCase())).size !== 4 ||
+      !Number.isInteger(answerIndex) ||
+      answerIndex < 0 ||
+      answerIndex > 3 ||
+      !explanation
+    ) {
+      continue;
+    }
+
+    normalized.push({
+      id: normalized.length + 1,
+      question,
+      options,
+      answerIndex,
+      level: VALID_ITEM_LEVELS.has(item.level) ? item.level : fallback,
+      explanation,
+      reference
+    });
+
+    if (normalized.length >= expectedCount) break;
+  }
+
+  if (normalized.length === 0) {
+    throw new Error('Không có câu hỏi hợp lệ nào sau khi kiểm tra định dạng.');
+  }
+
+  return {
+    title: String(raw.title ?? 'Đề trắc nghiệm ôn tập THPT').trim() || 'Đề trắc nghiệm ôn tập THPT',
+    questions: normalized
+  };
+}
+
+function normalizeModelName(rawModel) {
+  return String(rawModel ?? DEFAULT_GEMINI_MODEL)
+    .trim()
+    .replace(/^models\//i, '') || DEFAULT_GEMINI_MODEL;
+}
+
+async function requestGeminiContent({ url, safeKey, payload, fetchFn }) {
+  const response = await fetchFn(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': safeKey
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    let detail = '';
+    try {
+      const errJson = await response.json();
+      detail = errJson?.error?.message || '';
+    } catch {
+      detail = (await response.text().catch(() => '')).slice(0, 240);
+    }
+
+    const err = new Error(
+      response.status === 400 || response.status === 401 || response.status === 403
+        ? `API key không hợp lệ hoặc thiếu quyền (HTTP ${response.status})${detail ? `: ${detail}` : '.'}`
+        : response.status === 429
+          ? `Vượt giới hạn lượt gọi API (HTTP ${response.status}). Thử giảm số câu hoặc chờ ít phút.`
+          : `Không gọi được dịch vụ AI (HTTP ${response.status})${detail ? `: ${detail}` : '.'}`
+    );
+    err.status = response.status;
+    throw err;
+  }
+
+  return response.json();
+}
+
+async function generateQuizWithAI({
+  lessonText,
+  count,
+  level = 'hon_hop',
+  apiKey,
+  model = DEFAULT_GEMINI_MODEL,
+  endpoint,
+  fetchFn = globalThis.fetch
+}) {
+  const safeKey = String(apiKey ?? '').trim();
+  if (!safeKey) {
+    throw new Error('Chưa nhập Gemini API key.');
+  }
+  if (typeof fetchFn !== 'function') {
+    throw new Error('Môi trường hiện tại không hỗ trợ fetch.');
+  }
+
+  const safeCount = clampQuestionCount(count);
+  const safeModel = normalizeModelName(model);
+  const payload = {
+    systemInstruction: {
+      parts: [{ text: SYSTEM_INSTRUCTION }]
+    },
+    contents: [
+      {
+        role: 'user',
+        parts: [{ text: buildQuizPrompt({ lessonText, count: safeCount, level }) }]
+      }
+    ],
+    generationConfig: {
+      temperature: 0.4,
+      responseMimeType: 'application/json',
+      responseSchema: QUIZ_RESPONSE_SCHEMA
+    }
+  };
+
+  const buildUrl = (modelName) =>
+    endpoint ||
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+
+  let activeModel = safeModel;
+  let data;
+
+  try {
+    data = await requestGeminiContent({
+      url: buildUrl(activeModel),
+      safeKey,
+      payload,
+      fetchFn
+    });
+  } catch (err) {
+    if (!endpoint && err?.status === 404 && activeModel !== DEFAULT_GEMINI_MODEL) {
+      activeModel = DEFAULT_GEMINI_MODEL;
+      data = await requestGeminiContent({
+        url: buildUrl(activeModel),
+        safeKey,
+        payload,
+        fetchFn
+      });
+    } else {
+      throw err;
+    }
+  }
+
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+  if (!rawText) {
+    throw new Error('AI không trả về nội dung câu hỏi.');
+  }
+
+  const parsed = extractJsonObject(rawText);
+  const quiz = validateQuiz(parsed, safeCount, level);
+
+  return {
+    ...quiz,
+    source: 'ai',
+    model: activeModel,
+    requestedCount: safeCount,
+    level
+  };
+}
+
+function splitLessonSentences(text) {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((line) => line.replace(/^\d+[.)]\s*/, '').trim())
+    .filter((line) => line.length >= 25 && line.length <= 280);
+}
+
+function extractCandidateKeywords(sentence) {
+  const words = sentence
+    .replace(/[.,;:!?()"“”‘’\[\]]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
+  const technical = words.filter((w) => /[A-Z0-9'→-]/.test(w) && w.length >= 2);
+  const pool = technical.length > 0 ? technical : words;
+  return pool[Math.floor(pool.length / 2)] || words[0] || '';
+}
+
+function pickDistractors(correct, pool, index) {
+  const unique = [];
+  const used = new Set([correct.toLowerCase()]);
+  for (let i = 0; i < pool.length && unique.length < 3; i += 1) {
+    const candidate = pool[(index + i * 3 + 1) % pool.length];
+    if (!candidate) continue;
+    const key = candidate.toLowerCase();
+    if (!used.has(key)) {
+      used.add(key);
+      unique.push(candidate);
+    }
+  }
+  const fallbacks = [
+    'Cơ chế ngược lại với mô tả trong bài',
+    'Yếu tố không tham gia trực tiếp ở giai đoạn này',
+    'Quá trình chỉ xảy ra ở sinh vật nhân sơ'
+  ];
+  for (const fb of fallbacks) {
+    if (unique.length >= 3) break;
+    if (!used.has(fb.toLowerCase())) {
+      used.add(fb.toLowerCase());
+      unique.push(fb);
+    }
+  }
+  return unique.slice(0, 3);
+}
+
+function levelForIndex(requestedLevel, idx, total) {
+  if (requestedLevel !== 'hon_hop') {
+    return VALID_ITEM_LEVELS.has(requestedLevel) ? requestedLevel : 'thong_hieu';
+  }
+  const ratio = (idx + 1) / total;
+  if (ratio <= 0.4) return 'nhan_biet';
+  if (ratio <= 0.7) return 'thong_hieu';
+  if (ratio <= 0.9) return 'van_dung';
+  return 'van_dung_cao';
+}
+
+function rotateOptions(correct, distractors, seed) {
+  const answerIndex = seed % 4;
+  const options = [...distractors];
+  options.splice(answerIndex, 0, correct);
+  return { options, answerIndex };
+}
+
+function generateDemoQuiz({ lessonText, count = DEFAULT_QUESTION_COUNT, level = 'hon_hop' }) {
+  const safeCount = clampQuestionCount(count);
+  const sentences = splitLessonSentences(lessonText);
+  const fallbackSentence = lessonText.trim().slice(0, 180);
+  const sourceSentences = sentences.length > 0 ? sentences : [fallbackSentence];
+  const keywords = [...new Set(sourceSentences.map(extractCandidateKeywords).filter(Boolean))];
+  const summaryStatements = sourceSentences.map((s) =>
+    s.length > 120 ? `${s.slice(0, 117)}…` : s
+  );
+
+  const questions = [];
+  for (let i = 0; i < safeCount; i += 1) {
+    const sent = sourceSentences[i % sourceSentences.length];
+    const itemLevel = levelForIndex(level, i, safeCount);
+    const mode = i % 2;
+
+    if (mode === 0 && keywords.length >= 2) {
+      const answer = extractCandidateKeywords(sent);
+      const masked = sent.replace(answer, '________');
+      const distractors = pickDistractors(answer, keywords, i);
+      const { options, answerIndex } = rotateOptions(answer, distractors, i);
+      questions.push({
+        id: i + 1,
+        question: `[Câu mẫu ${i + 1}] Dựa vào nội dung bài học, cụm từ thích hợp điền vào chỗ trống là:\n"${masked}"`,
+        options,
+        answerIndex,
+        level: itemLevel,
+        explanation: `Đáp án đúng là "${answer}". Căn cứ trực tiếp từ nội dung bài học bạn đã dán: "${sent}". Các phương án còn lại là thuật ngữ từ ý khác hoặc không khớp ngữ cảnh của câu. (Lưu ý: đây là câu hỏi chế độ Demo cục bộ — nhập Gemini API key để AI sinh câu hỏi phân tích sâu theo chuẩn THPTQG.)`,
+        reference: sent
+      });
+    } else {
+      const correct = summaryStatements[i % summaryStatements.length];
+      const wrongBases = [
+        'Khẳng định trên chỉ đúng trong điều kiện không có enzyme hoặc xúc tác tham gia.',
+        'Nội dung bài học nêu quy trình này xảy ra theo chiều ngược lại hoàn toàn.',
+        'Hiện tượng này chỉ xuất hiện sau khi toàn bộ quá trình tổng hợp đã kết thúc.'
+      ];
+      const { options, answerIndex } = rotateOptions(correct, wrongBases, i + 1);
+      const promptStem =
+        itemLevel === 'van_dung' || itemLevel === 'van_dung_cao'
+          ? 'Khi vận dụng nội dung bài học để đánh giá các nhận định sau, phát biểu nào là chính xác?'
+          : 'Theo nội dung bài học đã cho, phát biểu nào sau đây đúng?';
+
+      questions.push({
+        id: i + 1,
+        question: `[Câu mẫu ${i + 1}] ${promptStem}`,
+        options,
+        answerIndex,
+        level: itemLevel,
+        explanation: `Phát biểu đúng bám sát bài học là: "${correct}". Khi làm bài thi THPTQG, hãy đối chiếu từng từ khóa về điều kiện, vị trí và chiều diễn ra để loại trừ nhanh các phát biểu sai lệch ở các phương án còn lại. (Chế độ Demo cục bộ — nhập Gemini API key để sinh câu hỏi trắc nghiệm chuyên sâu.)`,
+        reference: sent
+      });
+    }
+  }
+
+  return {
+    title: 'Đề luyện tập (Chế độ Demo cục bộ)',
+    questions,
+    source: 'demo',
+    requestedCount: safeCount,
+    level
+  };
+}
+
+async function generateQuiz(options) {
+  const check = validateLessonInput(options.lessonText);
+  if (!check.ok) {
+    throw new Error(check.error);
+  }
+  const safeCount = clampQuestionCount(options.count);
+  const safeLevel = LEVELS[options.level] ? options.level : 'hon_hop';
+
+  if (String(options.apiKey ?? '').trim()) {
+    return generateQuizWithAI({
+      ...options,
+      lessonText: check.text,
+      count: safeCount,
+      level: safeLevel
+    });
+  }
+
+  return generateDemoQuiz({
+    lessonText: check.text,
+    count: safeCount,
+    level: safeLevel
+  });
+}
+
+function gradeQuiz(questions, answersMap = {}) {
+  const total = questions.length;
+  let answered = 0;
+  let correct = 0;
+  let wrong = 0;
+  let unanswered = 0;
+  const byLevel = {};
+
+  const details = questions.map((q) => {
+    const picked = answersMap[q.id];
+    const hasAnswer = Number.isInteger(picked) && picked >= 0 && picked <= 3;
+    const isCorrect = hasAnswer && picked === q.answerIndex;
+
+    if (!byLevel[q.level]) {
+      byLevel[q.level] = {
+        level: q.level,
+        label: LEVELS[q.level]?.label || q.level,
+        correct: 0,
+        total: 0
+      };
+    }
+    byLevel[q.level].total += 1;
+
+    if (!hasAnswer) {
+      unanswered += 1;
+    } else {
+      answered += 1;
+      if (isCorrect) {
+        correct += 1;
+        byLevel[q.level].correct += 1;
+      } else {
+        wrong += 1;
+      }
+    }
+
+    return {
+      id: q.id,
+      picked: hasAnswer ? picked : null,
+      answerIndex: q.answerIndex,
+      status: !hasAnswer ? 'unanswered' : isCorrect ? 'correct' : 'wrong'
+    };
+  });
+
+  const score10 = total > 0 ? Math.round((correct / total) * 1000) / 100 : 0;
+  const accuracyPct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+  return {
+    total,
+    answered,
+    correct,
+    wrong,
+    unanswered,
+    score10,
+    accuracyPct,
+    byLevel: Object.values(byLevel),
+    details
+  };
+}
+
+const STORAGE_KEY_API = 'thpt_quiz_gemini_key_v1';
+const STORAGE_KEY_MODEL = 'thpt_quiz_gemini_model_v1';
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+const state = {
+  quiz: null,
+  answers: {},
+  result: null,
+  generating: false
+};
+
+const el = {
+  modeIndicator: document.getElementById('mode-indicator'),
+  btnBackSetup: document.getElementById('btn-back-setup'),
+  setupSection: document.getElementById('setup-section'),
+  setupForm: document.getElementById('setup-form'),
+  btnLoadSample: document.getElementById('btn-load-sample'),
+  lessonInput: document.getElementById('lesson-input'),
+  lessonStats: document.getElementById('lesson-stats'),
+  questionCount: document.getElementById('question-count'),
+  presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+  difficultySelect: document.getElementById('difficulty-select'),
+  difficultyDesc: document.getElementById('difficulty-desc'),
+  apiKeyInput: document.getElementById('api-key-input'),
+  modelInput: document.getElementById('model-input'),
+  apiSaveStatus: document.getElementById('api-save-status'),
+  btnClearKey: document.getElementById('btn-clear-key'),
+  setupStatus: document.getElementById('setup-status'),
+  btnGenerate: document.getElementById('btn-generate'),
+  examSection: document.getElementById('exam-section'),
+  examTitle: document.getElementById('exam-title'),
+  examSourceTag: document.getElementById('exam-source-tag'),
+  progressText: document.getElementById('progress-text'),
+  progressFill: document.getElementById('progress-fill'),
+  questionNav: document.getElementById('question-nav'),
+  btnRetryTop: document.getElementById('btn-retry-top'),
+  resultSummary: document.getElementById('result-summary'),
+  scoreValue: document.getElementById('score-value'),
+  statCorrect: document.getElementById('stat-correct'),
+  statWrong: document.getElementById('stat-wrong'),
+  statUnanswered: document.getElementById('stat-unanswered'),
+  levelBreakdown: document.getElementById('level-breakdown'),
+  questionsList: document.getElementById('questions-list'),
+  submitBar: document.getElementById('submit-bar'),
+  submitNote: document.getElementById('submit-note'),
+  btnSubmit: document.getElementById('btn-submit'),
+  confirmSubmit: document.getElementById('confirm-submit'),
+  confirmMsg: document.getElementById('confirm-msg'),
+  btnCancelSubmit: document.getElementById('btn-cancel-submit'),
+  btnForceSubmit: document.getElementById('btn-force-submit')
+};
+
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch {}
+}
+
+function setBanner(message, variant = 'info') {
+  if (!message) {
+    el.setupStatus.hidden = true;
+    el.setupStatus.textContent = '';
+    el.setupStatus.className = 'status-banner';
+    return;
+  }
+  el.setupStatus.hidden = false;
+  el.setupStatus.textContent = message;
+  el.setupStatus.className = `status-banner ${variant === 'error' ? 'is-error' : variant === 'demo' ? 'is-demo' : ''}`.trim();
+}
+
+function updateModeBadge() {
+  const hasKey = Boolean(el.apiKeyInput.value.trim());
+  el.modeIndicator.textContent = hasKey ? 'AI (Gemini)' : 'Chế độ Demo';
+  el.modeIndicator.classList.toggle('is-ai', hasKey);
+}
+
+function updateLessonStats() {
+  const text = el.lessonInput.value.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  el.lessonStats.textContent = `${words} từ · ${text.length} ký tự`;
+}
+
+function syncPresetButtons(count) {
+  for (const btn of el.presetBtns) {
+    btn.classList.toggle('is-active', Number(btn.dataset.count) === count);
+  }
+}
+
+function updateDifficultyDesc() {
+  const cfg = LEVELS[el.difficultySelect.value] || LEVELS.hon_hop;
+  el.difficultyDesc.textContent = cfg.description;
+}
+
+function populateDifficultyOptions() {
+  el.difficultySelect.textContent = '';
+  for (const id of LEVEL_ORDER) {
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = LEVELS[id].label;
+    el.difficultySelect.appendChild(opt);
+  }
+  el.difficultySelect.value = 'hon_hop';
+  updateDifficultyDesc();
+}
+
+function updateProgressUI() {
+  if (!state.quiz) return;
+  const total = state.quiz.questions.length;
+  const answered = state.quiz.questions.filter((q) => Number.isInteger(state.answers[q.id])).length;
+  el.progressText.textContent = `${answered}/${total}`;
+  el.progressFill.style.width = `${total > 0 ? Math.round((answered / total) * 100) : 0}%`;
+
+  const chips = el.questionNav.querySelectorAll('.nav-chip');
+  const detailById = new Map(state.result ? state.result.details.map((d) => [d.id, d]) : []);
+
+  chips.forEach((chip, idx) => {
+    const q = state.quiz.questions[idx];
+    chip.classList.remove('is-answered', 'is-correct', 'is-wrong', 'is-unanswered');
+    if (state.result) {
+      const d = detailById.get(q.id);
+      if (d) chip.classList.add(`is-${d.status}`);
+    } else if (Number.isInteger(state.answers[q.id])) {
+      chip.classList.add('is-answered');
+    }
+  });
+
+  if (!state.result) {
+    const remaining = total - answered;
+    el.submitNote.textContent =
+      remaining > 0
+        ? `Còn ${remaining} câu chưa chọn đáp án.`
+        : 'Bạn đã chọn đủ tất cả câu hỏi — sẵn sàng nộp bài.';
+  }
+}
+
+function renderExam() {
+  if (!state.quiz) return;
+
+  el.examTitle.textContent = state.quiz.title;
+  el.examSourceTag.textContent =
+    state.quiz.source === 'ai' ? `AI · ${state.quiz.model}` : 'Demo cục bộ';
+  el.btnRetryTop.hidden = !state.result;
+  el.submitBar.hidden = Boolean(state.result);
+  el.confirmSubmit.hidden = true;
+
+  el.questionNav.textContent = '';
+  state.quiz.questions.forEach((q, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-chip';
+    btn.textContent = String(idx + 1);
+    btn.setAttribute('aria-label', `Đi tới câu ${idx + 1}`);
+    btn.addEventListener('click', () => {
+      const card = document.getElementById(`question-card-${q.id}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    el.questionNav.appendChild(btn);
+  });
+
+  if (state.result) {
+    el.resultSummary.hidden = false;
+    el.scoreValue.textContent = state.result.score10.toFixed(2).replace(/\.?0+$/, '');
+    el.statCorrect.textContent = `${state.result.correct} đúng`;
+    el.statWrong.textContent = `${state.result.wrong} sai`;
+    el.statUnanswered.textContent = `${state.result.unanswered} bỏ trống`;
+
+    el.levelBreakdown.textContent = '';
+    for (const row of state.result.byLevel) {
+      const tag = document.createElement('span');
+      tag.textContent = `${row.label}: ${row.correct}/${row.total}`;
+      el.levelBreakdown.appendChild(tag);
+    }
+  } else {
+    el.resultSummary.hidden = true;
+  }
+
+  el.questionsList.textContent = '';
+  const detailById = new Map(state.result ? state.result.details.map((d) => [d.id, d]) : []);
+
+  state.quiz.questions.forEach((q, idx) => {
+    const detail = detailById.get(q.id);
+    const article = document.createElement('article');
+    article.id = `question-card-${q.id}`;
+    article.className = 'question-card';
+    if (detail) article.classList.add(`is-${detail.status}`);
+
+    const fieldset = document.createElement('fieldset');
+    fieldset.className = 'question-fieldset';
+
+    const head = document.createElement('div');
+    head.className = 'question-head';
+
+    const indexGroup = document.createElement('div');
+    indexGroup.className = 'q-index-group';
+
+    const qNum = document.createElement('span');
+    qNum.className = 'q-number';
+    qNum.textContent = `Câu ${idx + 1}`;
+    indexGroup.appendChild(qNum);
+
+    const qLevel = document.createElement('span');
+    qLevel.className = 'q-level';
+    qLevel.textContent = LEVELS[q.level]?.label || 'Thông hiểu';
+    indexGroup.appendChild(qLevel);
+
+    head.appendChild(indexGroup);
+
+    if (detail) {
+      const status = document.createElement('span');
+      status.className = `q-status ${detail.status}`;
+      status.textContent =
+        detail.status === 'correct'
+          ? '✓ Đúng'
+          : detail.status === 'wrong'
+            ? `✗ Sai (Đáp án ${OPTION_LETTERS[q.answerIndex]})`
+            : `○ Chưa trả lời (Đáp án ${OPTION_LETTERS[q.answerIndex]})`;
+      head.appendChild(status);
+    }
+
+    article.appendChild(head);
+
+    const legend = document.createElement('legend');
+    legend.className = 'q-text';
+    legend.textContent = q.question;
+    fieldset.appendChild(legend);
+
+    const optionsWrap = document.createElement('div');
+    optionsWrap.className = 'options-list';
+
+    q.options.forEach((optText, optIdx) => {
+      const isSelected = state.answers[q.id] === optIdx;
+      const isLocked = Boolean(state.result);
+      const label = document.createElement('label');
+      label.className = 'option-label';
+
+      if (isLocked) {
+        label.classList.add('is-locked');
+        if (optIdx === q.answerIndex) {
+          label.classList.add('is-correct-answer');
+        } else if (isSelected && optIdx !== q.answerIndex) {
+          label.classList.add('is-wrong-picked');
+        }
+      } else if (isSelected) {
+        label.classList.add('is-selected');
+      }
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.className = 'option-radio';
+      input.name = `question-${q.id}`;
+      input.value = String(optIdx);
+      input.checked = isSelected;
+      input.disabled = isLocked;
+      input.addEventListener('change', () => {
+        if (state.result) return;
+        state.answers[q.id] = optIdx;
+        const siblings = optionsWrap.querySelectorAll('.option-label');
+        siblings.forEach((s, i) => s.classList.toggle('is-selected', i === optIdx));
+        updateProgressUI();
+      });
+
+      const letter = document.createElement('span');
+      letter.className = 'option-letter';
+      letter.textContent = `${OPTION_LETTERS[optIdx]}.`;
+
+      const textSpan = document.createElement('span');
+      textSpan.className = 'option-text';
+      textSpan.textContent = optText;
+
+      label.append(input, letter, textSpan);
+      optionsWrap.appendChild(label);
+    });
+
+    fieldset.appendChild(optionsWrap);
+
+    if (detail) {
+      const exp = document.createElement('div');
+      exp.className = 'explanation-box';
+
+      const expTitle = document.createElement('p');
+      expTitle.className = 'explanation-title';
+      expTitle.textContent = `Giải thích chi tiết — Đáp án đúng: ${OPTION_LETTERS[q.answerIndex]}`;
+      exp.appendChild(expTitle);
+
+      const expText = document.createElement('p');
+      expText.className = 'explanation-text';
+      expText.textContent = q.explanation;
+      exp.appendChild(expText);
+
+      if (q.reference) {
+        const expRef = document.createElement('p');
+        expRef.className = 'explanation-ref';
+        expRef.textContent = `Căn cứ bài học: “${q.reference}”`;
+        exp.appendChild(expRef);
+      }
+
+      fieldset.appendChild(exp);
+    }
+
+    article.appendChild(fieldset);
+    el.questionsList.appendChild(article);
+  });
+
+  updateProgressUI();
+}
+
+function finalizeSubmission() {
+  if (!state.quiz) return;
+  el.confirmSubmit.hidden = true;
+  state.result = gradeQuiz(state.quiz.questions, state.answers);
+  renderExam();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function handleGenerateSubmit(event) {
+  event.preventDefault();
+  if (state.generating) return;
+
+  const count = clampQuestionCount(el.questionCount.value);
+  el.questionCount.value = String(count);
+  syncPresetButtons(count);
+
+  const apiKey = el.apiKeyInput.value.trim();
+  const model = normalizeModelName(el.modelInput.value);
+  el.modelInput.value = model;
+  writeStorage(STORAGE_KEY_API, apiKey);
+  writeStorage(STORAGE_KEY_MODEL, model);
+  updateModeBadge();
+
+  state.generating = true;
+  el.btnGenerate.disabled = true;
+  el.btnGenerate.textContent = apiKey ? 'Đang tạo đề bằng AI...' : 'Đang tạo đề Demo...';
+  setBanner('');
+
+  try {
+    const quiz = await generateQuiz({
+      lessonText: el.lessonInput.value,
+      count,
+      level: el.difficultySelect.value,
+      apiKey,
+      model
+    });
+
+    state.quiz = quiz;
+    state.answers = {};
+    state.result = null;
+
+    el.setupSection.hidden = true;
+    el.examSection.hidden = false;
+    el.btnBackSetup.hidden = false;
+    renderExam();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    setBanner(err instanceof Error ? err.message : 'Không thể tạo đề. Vui lòng thử lại.', 'error');
+  } finally {
+    state.generating = false;
+    el.btnGenerate.disabled = false;
+    el.btnGenerate.textContent = 'Tạo đề trắc nghiệm';
+  }
+}
+
+function handleBackToSetup() {
+  el.examSection.hidden = true;
+  el.btnBackSetup.hidden = true;
+  el.setupSection.hidden = false;
+  el.confirmSubmit.hidden = true;
+  el.lessonInput.focus();
+}
+
+function handleRetry() {
+  if (!state.quiz) return;
+  state.answers = {};
+  state.result = null;
+  renderExam();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleSubmitClick() {
+  if (!state.quiz || state.result) return;
+  const total = state.quiz.questions.length;
+  const answered = state.quiz.questions.filter((q) => Number.isInteger(state.answers[q.id])).length;
+  const remaining = total - answered;
+
+  if (remaining > 0) {
+    el.confirmMsg.textContent = `Bạn còn ${remaining}/${total} câu chưa trả lời. Vẫn nộp bài ngay?`;
+    el.confirmSubmit.hidden = false;
+    el.btnCancelSubmit.focus();
+    return;
+  }
+  finalizeSubmission();
+}
+
+function init() {
+  populateDifficultyOptions();
+
+  el.apiKeyInput.value = readStorage(STORAGE_KEY_API);
+  el.modelInput.value = normalizeModelName(readStorage(STORAGE_KEY_MODEL));
+  updateModeBadge();
+  updateLessonStats();
+
+  el.lessonInput.addEventListener('input', updateLessonStats);
+
+  el.btnLoadSample.addEventListener('click', () => {
+    el.lessonInput.value = SAMPLE_LESSON;
+    updateLessonStats();
+    setBanner('');
+    el.lessonInput.focus();
+  });
+
+  el.questionCount.addEventListener('change', () => {
+    const safe = clampQuestionCount(el.questionCount.value);
+    el.questionCount.value = String(safe);
+    syncPresetButtons(safe);
+  });
+
+  el.presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const count = clampQuestionCount(btn.dataset.count);
+      el.questionCount.value = String(count);
+      syncPresetButtons(count);
+    });
+  });
+
+  el.difficultySelect.addEventListener('change', updateDifficultyDesc);
+
+  el.apiKeyInput.addEventListener('input', () => {
+    writeStorage(STORAGE_KEY_API, el.apiKeyInput.value.trim());
+    updateModeBadge();
+    el.apiSaveStatus.textContent = el.apiKeyInput.value.trim()
+      ? 'Đã lưu key trên trình duyệt này.'
+      : 'Đang dùng chế độ Demo cục bộ.';
+  });
+
+  el.modelInput.addEventListener('change', () => {
+    const val = normalizeModelName(el.modelInput.value);
+    el.modelInput.value = val;
+    writeStorage(STORAGE_KEY_MODEL, val);
+  });
+
+  el.btnClearKey.addEventListener('click', () => {
+    el.apiKeyInput.value = '';
+    writeStorage(STORAGE_KEY_API, '');
+    updateModeBadge();
+    el.apiSaveStatus.textContent = 'Đã xóa API key. Đã chuyển về chế độ Demo.';
+  });
+
+  el.setupForm.addEventListener('submit', handleGenerateSubmit);
+  el.btnBackSetup.addEventListener('click', handleBackToSetup);
+  el.btnRetryTop.addEventListener('click', handleRetry);
+  el.btnSubmit.addEventListener('click', handleSubmitClick);
+  el.btnCancelSubmit.addEventListener('click', () => {
+    el.confirmSubmit.hidden = true;
+  });
+  el.btnForceSubmit.addEventListener('click', finalizeSubmission);
+
+  el.questionCount.value = String(DEFAULT_QUESTION_COUNT);
+  syncPresetButtons(DEFAULT_QUESTION_COUNT);
+}
+
+init();
+})();
+</script>
+  </body>
+</html>
